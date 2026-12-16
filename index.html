@@ -12,14 +12,14 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
-    <!-- ส่วนที่นำมาแทนที่ของเดิม -->
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#4f46e5">
 
     <link rel="icon" type="image/png" href="collage.png">
     <link rel="apple-touch-icon" href="collage.png">
-    <!-- จบส่วนที่แทนที่ -->
 
+    <!-- LINE LIFF SDK -->
+    <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600&display=swap" rel="stylesheet">
     
@@ -34,19 +34,17 @@
             background-color: white; 
         }
 
-        /* Styles สำหรับปุ่มกราฟฟิก */
         .layout-btn {
             border: 2px solid transparent;
             transition: all 0.2s;
         }
         .layout-btn.active {
-            border-color: #3b82f6; /* สีฟ้า */
+            border-color: #3b82f6;
             background-color: #eff6ff;
             transform: scale(1.05);
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
         }
         .layout-btn:active { transform: scale(0.95); }
-
         .btn-press:active { transform: scale(0.95); }
     </style>
 </head>
@@ -65,7 +63,7 @@
                 <label class="block text-sm font-semibold text-gray-700 mb-2">1. เลือกรูปแบบ (Layout)</label>
                 <div class="grid grid-cols-3 gap-3">
                     
-                    <button onclick="changeLayout(2)" id="btn-2" class="layout-btn active bg-white p-2 rounded-xl border border-gray-200 flex flex-col items-center justify-center h-20">
+                    <button type="button" onclick="changeLayout(2)" id="btn-2" class="layout-btn active bg-white p-2 rounded-xl border border-gray-200 flex flex-col items-center justify-center h-20">
                         <div class="w-8 h-8 border-2 border-gray-400 rounded flex overflow-hidden mb-1">
                             <div class="w-1/2 h-full bg-gray-300 border-r border-white"></div>
                             <div class="w-1/2 h-full bg-gray-300"></div>
@@ -73,7 +71,7 @@
                         <span class="text-xs text-gray-600 font-medium">2 รูป</span>
                     </button>
 
-                    <button onclick="changeLayout(3)" id="btn-3" class="layout-btn bg-white p-2 rounded-xl border border-gray-200 flex flex-col items-center justify-center h-20">
+                    <button type="button" onclick="changeLayout(3)" id="btn-3" class="layout-btn bg-white p-2 rounded-xl border border-gray-200 flex flex-col items-center justify-center h-20">
                         <div class="w-8 h-8 border-2 border-gray-400 rounded flex overflow-hidden mb-1">
                             <div class="w-1/2 h-full bg-gray-300 border-r border-white"></div>
                             <div class="w-1/2 h-full flex flex-col">
@@ -84,7 +82,7 @@
                         <span class="text-xs text-gray-600 font-medium">3 รูป</span>
                     </button>
 
-                    <button onclick="changeLayout(4)" id="btn-4" class="layout-btn bg-white p-2 rounded-xl border border-gray-200 flex flex-col items-center justify-center h-20">
+                    <button type="button" onclick="changeLayout(4)" id="btn-4" class="layout-btn bg-white p-2 rounded-xl border border-gray-200 flex flex-col items-center justify-center h-20">
                         <div class="w-8 h-8 border-2 border-gray-400 rounded flex flex-wrap overflow-hidden mb-1">
                             <div class="w-1/2 h-1/2 bg-gray-300 border-r border-b border-white"></div>
                             <div class="w-1/2 h-1/2 bg-gray-300 border-b border-white"></div>
@@ -98,15 +96,13 @@
             </div>
 
             <div class="flex gap-2">
-                <div class="relative flex-grow">
-                    <button class="btn-press w-full bg-blue-50 border-2 border-dashed border-blue-300 text-blue-600 rounded-xl py-3 font-semibold flex justify-center items-center gap-2 transition hover:bg-blue-100">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-                        เพิ่มรูป (<span id="count-display">0</span>)
-                    </button>
-                    <input type="file" id="imageInput" multiple accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
-                </div>
+                <label for="imageInput" class="btn-press flex-grow bg-blue-50 border-2 border-dashed border-blue-300 text-blue-600 rounded-xl py-3 font-semibold flex justify-center items-center gap-2 transition hover:bg-blue-100 cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                    เพิ่มรูป (<span id="count-display">0</span>)
+                </label>
+                <input type="file" id="imageInput" multiple accept="image/*" class="hidden">
                 
-                <button onclick="resetImages()" class="btn-press bg-red-50 text-red-500 border border-red-200 rounded-xl px-4 py-3 font-medium text-sm transition hover:bg-red-100">
+                <button type="button" onclick="resetImages()" class="btn-press bg-red-50 text-red-500 border border-red-200 rounded-xl px-4 py-3 font-medium text-sm transition hover:bg-red-100">
                     ล้างค่า
                 </button>
             </div>
@@ -117,15 +113,22 @@
                 <canvas id="collageCanvas" width="1000" height="1000"></canvas>
             </div>
             
-            <button onclick="downloadImage()" id="download-btn" class="btn-press w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 rounded-xl shadow-lg flex items-center justify-center gap-2 hidden transition transform hover:scale-105">
+            <button type="button" onclick="downloadImage()" id="download-btn" class="btn-press w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 rounded-xl shadow-lg flex items-center justify-center gap-2 hidden transition">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                บันทึกรูปภาพ
+                บันทึกรูปภาพ / แชร์
             </button>
 
         </div>
     </div>
 
     <script>
+        // (ไม่บังคับ) หากใช้ผ่าน LINE LIFF ให้ใส่ LIFF ID ตรงนี้
+        const LIFF_ID = ""; 
+
+        if (LIFF_ID && typeof liff !== 'undefined') {
+            liff.init({ liffId: LIFF_ID }).catch(err => console.error("LIFF Init:", err));
+        }
+
         let currentLayout = 2;
         let allImages = []; 
         
@@ -135,7 +138,6 @@
         const countDisplay = document.getElementById('count-display');
         const downloadBtn = document.getElementById('download-btn');
 
-        // ตั้งค่า Canvas
         canvas.width = 1000;
         canvas.height = 1000;
         
@@ -143,39 +145,41 @@
 
         function changeLayout(n) {
             currentLayout = n;
-            // เปลี่ยนสีปุ่ม
             document.querySelectorAll('.layout-btn').forEach(btn => btn.classList.remove('active'));
             document.getElementById(`btn-${n}`).classList.add('active');
-            
             render();
         }
 
+        // ใช้ URL.createObjectURL เพื่อความเสถียรและรวดเร็วบนมือถือ
         input.addEventListener('change', (e) => {
             const files = Array.from(e.target.files);
             if (files.length === 0) return;
 
-            let processedCount = 0;
+            let loadedCount = 0;
             files.forEach(file => {
-                const reader = new FileReader();
-                reader.onload = (event) => {
-                    const img = new Image();
-                    img.onload = () => {
-                        allImages.push(img);
-                        processedCount++;
-                        countDisplay.innerText = allImages.length;
-                        if (processedCount === files.length) {
-                            render();
-                        }
-                    };
-                    img.src = event.target.result;
+                const objectUrl = URL.createObjectURL(file);
+                const img = new Image();
+                img.onload = () => {
+                    allImages.push(img);
+                    URL.revokeObjectURL(objectUrl); // คืนหน่วยความจำเมื่อวาดลงตัวแปรแล้ว
+                    loadedCount++;
+                    countDisplay.innerText = allImages.length;
+                    if (loadedCount === files.length) {
+                        render();
+                        input.value = ''; // ล้างค่าหลังจากโหลดเสร็จทั้งหมดแล้วเท่านั้น
+                    }
                 };
-                reader.readAsDataURL(file);
+                img.onerror = () => {
+                    loadedCount++;
+                    if (loadedCount === files.length) input.value = '';
+                };
+                img.src = objectUrl;
             });
-            input.value = '';
         });
 
         function resetImages() {
             allImages = [];
+            input.value = '';
             countDisplay.innerText = "0";
             downloadBtn.classList.add('hidden');
             drawEmptyState();
@@ -198,45 +202,41 @@
             const gap = 4;
 
             if (currentLayout === 2) {
-                // แบ่งซ้ายขวา
-                drawFitImage(imgs[0], 0, 0, w/2 - gap/2, h);
-                drawFitImage(imgs[1], w/2 + gap/2, 0, w/2 - gap/2, h);
+                drawFitImage(imgs[0], 0, 0, w/2 - gap/2, h, 1);
+                drawFitImage(imgs[1], w/2 + gap/2, 0, w/2 - gap/2, h, 2);
             } 
             else if (currentLayout === 3) {
-                // ซ้าย 1, ขวา 2 (บนล่าง)
                 const leftW = (w * 0.5) - gap/2;
                 const rightX = (w * 0.5) + gap/2;
                 
-                drawFitImage(imgs[0], 0, 0, leftW, h);
-                drawFitImage(imgs[1], rightX, 0, leftW, h/2 - gap/2);
-                drawFitImage(imgs[2], rightX, h/2 + gap/2, leftW, h/2 - gap/2);
+                drawFitImage(imgs[0], 0, 0, leftW, h, 1);
+                drawFitImage(imgs[1], rightX, 0, leftW, h/2 - gap/2, 2);
+                drawFitImage(imgs[2], rightX, h/2 + gap/2, leftW, h/2 - gap/2, 3);
             } 
             else if (currentLayout === 4) {
-                // Grid 2x2
                 const cellW = w/2 - gap/2;
                 const cellH = h/2 - gap/2;
                 
-                drawFitImage(imgs[0], 0, 0, cellW, cellH);
-                drawFitImage(imgs[1], w/2 + gap/2, 0, cellW, cellH);
-                drawFitImage(imgs[2], 0, h/2 + gap/2, cellW, cellH);
-                drawFitImage(imgs[3], w/2 + gap/2, h/2 + gap/2, cellW, cellH);
+                drawFitImage(imgs[0], 0, 0, cellW, cellH, 1);
+                drawFitImage(imgs[1], w/2 + gap/2, 0, cellW, cellH, 2);
+                drawFitImage(imgs[2], 0, h/2 + gap/2, cellW, cellH, 3);
+                drawFitImage(imgs[3], w/2 + gap/2, h/2 + gap/2, cellW, cellH, 4);
             }
             
             drawGridLines(w, h, currentLayout);
         }
 
-        function drawFitImage(img, x, y, targetW, targetH) {
+        function drawFitImage(img, x, y, targetW, targetH, slotNum) {
             if (!img) {
                 ctx.fillStyle = "#f3f4f6";
                 ctx.fillRect(x, y, targetW, targetH);
                 ctx.fillStyle = "#9ca3af";
                 ctx.font = "40px sans-serif";
                 ctx.textAlign = "center";
-                ctx.fillText((allImages.indexOf(img) + 1) || "+", x + targetW/2, y + targetH/2);
+                ctx.fillText("+" + slotNum, x + targetW/2, y + targetH/2);
                 return;
             }
 
-            // คำนวณ Scale แบบ fit (เห็นครบทุกส่วน)
             const scale = Math.min(targetW / img.width, targetH / img.height);
             const renderW = img.width * scale;
             const renderH = img.height * scale;
@@ -272,11 +272,54 @@
             ctx.fillText("ตัวอย่างรูปภาพ", canvas.width/2, canvas.height/2);
         }
 
+        // รองรับทั้งการแชร์บนมือถือ การเปิดใน LINE LIFF และการดาวน์โหลดบนคอมพิวเตอร์
         function downloadImage() {
-            const link = document.createElement('a');
-            link.download = `slips-collage-${Date.now()}.jpg`;
-            link.href = canvas.toDataURL('image/jpeg', 0.9);
-            link.click();
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+
+            canvas.toBlob(async (blob) => {
+                if (!blob) {
+                    showResultModal(dataUrl);
+                    return;
+                }
+
+                const file = new File([blob], `slips-${Date.now()}.jpg`, { type: 'image/jpeg' });
+
+                // กรณีมือถือรองรับการแชร์ไฟล์ (กดบันทึกรูปภาพ หรือส่งเข้า LINE ได้เลย)
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    try {
+                        await navigator.share({
+                            files: [file],
+                            title: 'รวมสลิปโอนเงิน'
+                        });
+                        return;
+                    } catch (err) {
+                        if (err.name === 'AbortError') return;
+                    }
+                }
+
+                // กรณีเปิดใน LINE LIFF หรือเบราว์เซอร์ที่ไม่รองรับ Web Share API
+                showResultModal(dataUrl);
+            }, 'image/jpeg', 0.92);
+        }
+
+        function showResultModal(dataUrl) {
+            const oldModal = document.getElementById('resultModal');
+            if (oldModal) oldModal.remove();
+
+            const modal = document.createElement('div');
+            modal.id = 'resultModal';
+            modal.className = 'fixed inset-0 bg-black/80 z-50 flex flex-col items-center justify-center p-4';
+            modal.innerHTML = `
+                <div class="bg-white rounded-2xl p-4 max-w-sm w-full text-center space-y-3 shadow-2xl">
+                    <p class="text-sm font-bold text-indigo-600">👆 แตะค้างที่รูปภาพ แล้วเลือก "บันทึกรูปภาพ"</p>
+                    <img src="${dataUrl}" class="w-full rounded-lg border shadow" alt="สลิปที่รวมแล้ว">
+                    <div class="flex gap-2 pt-2">
+                        <a href="${dataUrl}" download="slips-${Date.now()}.jpg" class="flex-1 bg-green-500 text-white py-2.5 rounded-xl text-sm font-bold">ดาวน์โหลดไฟล์</a>
+                        <button type="button" onclick="document.getElementById('resultModal').remove()" class="flex-1 bg-gray-200 text-gray-700 py-2.5 rounded-xl text-sm font-bold">ปิดหน้าต่าง</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
         }
     </script>
 </body>
