@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <title>รวมสลิป</title>
+    
+    <meta name="apple-mobile-web-app-title" content="รวมสลิป">
+    <meta name="application-name" content="รวมสลิป">
+    
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBmaWxsPSIjNDM2MUVFIj48cmVjdCB4PSI1IiB5PSI1IiB3aWR0aD0iNDIiIGhlaWdodD0iNDIiIHJ4PSI4IiAvPjxyZWN0IHg9IjUzIiB5PSI1IiB3aWR0aD0iNDIiIGhlaWdodD0iNDIiIHJ4PSI4IiBmaWxsPSIjM0I4MkY2IiAvPjxyZWN0IHg9IjUiIHk9IjUzIiB3aWR0aD0iNDIiIGhlaWdodD0iNDIiIHJ4PSI4IiBmaWxsPSIjM0I4MkY2IiAvPjxyZWN0IHg9IjUzIiB5PSI1MyIgd2lkdGg9IjQyIiBoZWlnaHQ9IjQyIiByeD0iOCIgLz48L3N2Zz4=">
+    <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBmaWxsPSIjNDM2MUVFIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0id2hpdGUiIC8+PHJlY3QgeD0iNSIgeT0iNSIgd2lkdGg9IjQyIiBoZWlnaHQ9IjQyIiByeD0iOCIgLz48cmVjdCB4PSI1MyIgeT0iNSIgd2lkdGg9IjQyIiBoZWlnaHQ9IjQyIiByeD0iOCIgZmlsbD0iIzNCODJGNCIgLz48cmVjdCB4PSI1IiB5PSI1MyIgd2lkdGg9IjQyIiBoZWlnaHQ9IjQyIiByeD0iOCIgZmlsbD0iIzNCODJGNCIgLz48cmVjdCB4PSI1MyIgeT0iNTMiIHdpZHRoPSI0MiIgaGVpZ2h0PSI0MiIByeD0iOCIgLz48L3N2Zz4=">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Prompt', sans-serif; background-color: #f0f2f5; -webkit-tap-highlight-color: transparent; }
+        
+        canvas { 
+            width: 100%; 
+            height: auto; 
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); 
+            border-radius: 8px; 
+            background-color: white; 
+        }
+
+        /* Styles สำหรับปุ่มกราฟฟิก */
+        .layout-btn {
+            border: 2px solid transparent;
+            transition: all 0.2s;
+        }
+        .layout-btn.active {
+            border-color: #3b82f6; /* สีฟ้า */
+            background-color: #eff6ff;
+            transform: scale(1.05);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .layout-btn:active { transform: scale(0.95); }
+
+        .btn-press:active { transform: scale(0.95); }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen pb-12">
+
+    <div class="max-w-md mx-auto bg-white min-h-screen shadow-lg flex flex-col">
+        
+        <div class="bg-indigo-600 p-4 text-white text-center shadow-md rounded-b-2xl mb-4">
+            <h1 class="text-xl font-bold">🧾 รวมสลิปโอนเงิน</h1>
+            <p class="text-xs text-indigo-100 mt-1">อีสเทิร์นเบสท์</p>
+        </div>
+
+        <div class="px-4 flex-grow space-y-5">
+            
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-2">1. เลือกรูปแบบ (Layout)</label>
+                <div class="grid grid-cols-3 gap-3">
+                    
+                    <button onclick="changeLayout(2)" id="btn-2" class="layout-btn active bg-white p-2 rounded-xl border border-gray-200 flex flex-col items-center justify-center h-20">
+                        <div class="w-8 h-8 border-2 border-gray-400 rounded flex overflow-hidden mb-1">
+                            <div class="w-1/2 h-full bg-gray-300 border-r border-white"></div>
+                            <div class="w-1/2 h-full bg-gray-300"></div>
+                        </div>
+                        <span class="text-xs text-gray-600 font-medium">2 รูป</span>
+                    </button>
+
+                    <button onclick="changeLayout(3)" id="btn-3" class="layout-btn bg-white p-2 rounded-xl border border-gray-200 flex flex-col items-center justify-center h-20">
+                        <div class="w-8 h-8 border-2 border-gray-400 rounded flex overflow-hidden mb-1">
+                            <div class="w-1/2 h-full bg-gray-300 border-r border-white"></div>
+                            <div class="w-1/2 h-full flex flex-col">
+                                <div class="h-1/2 bg-gray-300 border-b border-white"></div>
+                                <div class="h-1/2 bg-gray-300"></div>
+                            </div>
+                        </div>
+                        <span class="text-xs text-gray-600 font-medium">3 รูป</span>
+                    </button>
+
+                    <button onclick="changeLayout(4)" id="btn-4" class="layout-btn bg-white p-2 rounded-xl border border-gray-200 flex flex-col items-center justify-center h-20">
+                        <div class="w-8 h-8 border-2 border-gray-400 rounded flex flex-wrap overflow-hidden mb-1">
+                            <div class="w-1/2 h-1/2 bg-gray-300 border-r border-b border-white"></div>
+                            <div class="w-1/2 h-1/2 bg-gray-300 border-b border-white"></div>
+                            <div class="w-1/2 h-1/2 bg-gray-300 border-r border-white"></div>
+                            <div class="w-1/2 h-1/2 bg-gray-300"></div>
+                        </div>
+                        <span class="text-xs text-gray-600 font-medium">4 รูป</span>
+                    </button>
+
+                </div>
+            </div>
+
+            <div class="flex gap-2">
+                <div class="relative flex-grow">
+                    <button class="btn-press w-full bg-blue-50 border-2 border-dashed border-blue-300 text-blue-600 rounded-xl py-3 font-semibold flex justify-center items-center gap-2 transition hover:bg-blue-100">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                        เพิ่มรูป (<span id="count-display">0</span>)
+                    </button>
+                    <input type="file" id="imageInput" multiple accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                </div>
+                
+                <button onclick="resetImages()" class="btn-press bg-red-50 text-red-500 border border-red-200 rounded-xl px-4 py-3 font-medium text-sm transition hover:bg-red-100">
+                    ล้างค่า
+                </button>
+            </div>
+            
+            <p class="text-xs text-gray-400 text-center">ทยอยเลือกทีละรูป หรือเลือกพร้อมกันก็ได้</p>
+
+            <div class="relative border rounded-lg bg-gray-50 p-1 shadow-inner">
+                <canvas id="collageCanvas" width="1000" height="1000"></canvas>
+            </div>
+            
+            <button onclick="downloadImage()" id="download-btn" class="btn-press w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 rounded-xl shadow-lg flex items-center justify-center gap-2 hidden transition transform hover:scale-105">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                บันทึกรูปภาพ
+            </button>
+
+        </div>
+    </div>
+
+    <script>
+        let currentLayout = 2;
+        let allImages = []; 
+        
+        const canvas = document.getElementById('collageCanvas');
+        const ctx = canvas.getContext('2d');
+        const input = document.getElementById('imageInput');
+        const countDisplay = document.getElementById('count-display');
+        const downloadBtn = document.getElementById('download-btn');
+
+        // ตั้งค่า Canvas
+        canvas.width = 1000;
+        canvas.height = 1000;
+        
+        drawEmptyState();
+
+        function changeLayout(n) {
+            currentLayout = n;
+            // เปลี่ยนสีปุ่ม
+            document.querySelectorAll('.layout-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`btn-${n}`).classList.add('active');
+            
+            render();
+        }
+
+        input.addEventListener('change', (e) => {
+            const files = Array.from(e.target.files);
+            if (files.length === 0) return;
+
+            let processedCount = 0;
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        allImages.push(img);
+                        processedCount++;
+                        countDisplay.innerText = allImages.length;
+                        if (processedCount === files.length) {
+                            render();
+                        }
+                    };
+                    img.src = event.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+            input.value = '';
+        });
+
+        function resetImages() {
+            allImages = [];
+            countDisplay.innerText = "0";
+            downloadBtn.classList.add('hidden');
+            drawEmptyState();
+        }
+
+        function render() {
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            if (allImages.length === 0) {
+                drawEmptyState();
+                return;
+            }
+
+            downloadBtn.classList.remove('hidden');
+
+            const imgs = allImages.slice(0, currentLayout);
+            const w = canvas.width;
+            const h = canvas.height;
+            const gap = 4;
+
+            if (currentLayout === 2) {
+                // แบ่งซ้ายขวา
+                drawFitImage(imgs[0], 0, 0, w/2 - gap/2, h);
+                drawFitImage(imgs[1], w/2 + gap/2, 0, w/2 - gap/2, h);
+            } 
+            else if (currentLayout === 3) {
+                // ซ้าย 1, ขวา 2 (บนล่าง)
+                const leftW = (w * 0.5) - gap/2;
+                const rightX = (w * 0.5) + gap/2;
+                
+                drawFitImage(imgs[0], 0, 0, leftW, h);
+                drawFitImage(imgs[1], rightX, 0, leftW, h/2 - gap/2);
+                drawFitImage(imgs[2], rightX, h/2 + gap/2, leftW, h/2 - gap/2);
+            } 
+            else if (currentLayout === 4) {
+                // Grid 2x2
+                const cellW = w/2 - gap/2;
+                const cellH = h/2 - gap/2;
+                
+                drawFitImage(imgs[0], 0, 0, cellW, cellH);
+                drawFitImage(imgs[1], w/2 + gap/2, 0, cellW, cellH);
+                drawFitImage(imgs[2], 0, h/2 + gap/2, cellW, cellH);
+                drawFitImage(imgs[3], w/2 + gap/2, h/2 + gap/2, cellW, cellH);
+            }
+            
+            drawGridLines(w, h, currentLayout);
+        }
+
+        function drawFitImage(img, x, y, targetW, targetH) {
+            if (!img) {
+                ctx.fillStyle = "#f3f4f6";
+                ctx.fillRect(x, y, targetW, targetH);
+                ctx.fillStyle = "#9ca3af";
+                ctx.font = "40px sans-serif";
+                ctx.textAlign = "center";
+                ctx.fillText((allImages.indexOf(img) + 1) || "+", x + targetW/2, y + targetH/2);
+                return;
+            }
+
+            // คำนวณ Scale แบบ fit (เห็นครบทุกส่วน)
+            const scale = Math.min(targetW / img.width, targetH / img.height);
+            const renderW = img.width * scale;
+            const renderH = img.height * scale;
+            const renderX = x + (targetW - renderW) / 2;
+            const renderY = y + (targetH - renderH) / 2;
+
+            ctx.drawImage(img, renderX, renderY, renderW, renderH);
+        }
+
+        function drawGridLines(w, h, layout) {
+             ctx.strokeStyle = "#e5e7eb";
+             ctx.lineWidth = 2;
+             ctx.beginPath();
+             ctx.moveTo(w/2, 0);
+             ctx.lineTo(w/2, h);
+
+             if (layout === 3) {
+                 ctx.moveTo(w/2, h/2);
+                 ctx.lineTo(w, h/2);
+             } else if (layout === 4) {
+                 ctx.moveTo(0, h/2);
+                 ctx.lineTo(w, h/2);
+             }
+             ctx.stroke();
+        }
+
+        function drawEmptyState() {
+            ctx.fillStyle = "#f9fafb";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "#d1d5db";
+            ctx.font = "bold 30px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("ตัวอย่างรูปภาพ", canvas.width/2, canvas.height/2);
+        }
+
+        function downloadImage() {
+            const link = document.createElement('a');
+            link.download = `slips-collage-${Date.now()}.jpg`;
+            link.href = canvas.toDataURL('image/jpeg', 0.9);
+            link.click();
+        }
+    </script>
+</body>
+</html>
