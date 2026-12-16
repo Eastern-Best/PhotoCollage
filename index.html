@@ -20,11 +20,14 @@
 
     <!-- LINE LIFF SDK -->
     <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600&display=swap" rel="stylesheet">
     
     <style>
         body { font-family: 'Prompt', sans-serif; background-color: #f0f2f5; -webkit-tap-highlight-color: transparent; }
+        .swal2-popup { font-family: 'Prompt', sans-serif !important; border-radius: 1rem !important; }
         
         canvas { 
             width: 100%; 
@@ -113,16 +116,23 @@
                 <canvas id="collageCanvas" width="1000" height="1000"></canvas>
             </div>
             
-            <button type="button" onclick="downloadImage()" id="download-btn" class="btn-press w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 rounded-xl shadow-lg flex items-center justify-center gap-2 hidden transition">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                บันทึกรูปภาพ / แชร์
-            </button>
+            <!-- แยกปุ่ม บันทึกรูปภาพ และ แชร์ ออกจากกัน -->
+            <div id="action-buttons" class="flex gap-2 hidden">
+                <button type="button" onclick="saveImageDirect()" class="btn-press flex-grow bg-green-500 hover:bg-green-600 text-white font-bold py-3 rounded-xl shadow-lg flex items-center justify-center gap-2 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    บันทึกรูปภาพ
+                </button>
+
+                <button type="button" onclick="shareImage()" class="btn-press bg-indigo-500 hover:bg-indigo-600 text-white font-bold px-5 py-3 rounded-xl shadow-lg flex items-center justify-center gap-1.5 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path></svg>
+                    แชร์
+                </button>
+            </div>
 
         </div>
     </div>
 
     <script>
-        // (ไม่บังคับ) หากใช้ผ่าน LINE LIFF ให้ใส่ LIFF ID ตรงนี้
         const LIFF_ID = ""; 
 
         if (LIFF_ID && typeof liff !== 'undefined') {
@@ -136,7 +146,7 @@
         const ctx = canvas.getContext('2d');
         const input = document.getElementById('imageInput');
         const countDisplay = document.getElementById('count-display');
-        const downloadBtn = document.getElementById('download-btn');
+        const actionButtons = document.getElementById('action-buttons');
 
         canvas.width = 1000;
         canvas.height = 1000;
@@ -150,7 +160,6 @@
             render();
         }
 
-        // ใช้ URL.createObjectURL เพื่อความเสถียรและรวดเร็วบนมือถือ
         input.addEventListener('change', (e) => {
             const files = Array.from(e.target.files);
             if (files.length === 0) return;
@@ -161,12 +170,12 @@
                 const img = new Image();
                 img.onload = () => {
                     allImages.push(img);
-                    URL.revokeObjectURL(objectUrl); // คืนหน่วยความจำเมื่อวาดลงตัวแปรแล้ว
+                    URL.revokeObjectURL(objectUrl);
                     loadedCount++;
                     countDisplay.innerText = allImages.length;
                     if (loadedCount === files.length) {
                         render();
-                        input.value = ''; // ล้างค่าหลังจากโหลดเสร็จทั้งหมดแล้วเท่านั้น
+                        input.value = '';
                     }
                 };
                 img.onerror = () => {
@@ -181,7 +190,7 @@
             allImages = [];
             input.value = '';
             countDisplay.innerText = "0";
-            downloadBtn.classList.add('hidden');
+            actionButtons.classList.add('hidden');
             drawEmptyState();
         }
 
@@ -194,7 +203,7 @@
                 return;
             }
 
-            downloadBtn.classList.remove('hidden');
+            actionButtons.classList.remove('hidden');
 
             const imgs = allImages.slice(0, currentLayout);
             const w = canvas.width;
@@ -272,54 +281,69 @@
             ctx.fillText("ตัวอย่างรูปภาพ", canvas.width/2, canvas.height/2);
         }
 
-        // รองรับทั้งการแชร์บนมือถือ การเปิดใน LINE LIFF และการดาวน์โหลดบนคอมพิวเตอร์
-        function downloadImage() {
+        // 1. บันทึกรูปภาพลงเครื่องโดยตรง + แจ้งเตือน SweetAlert2
+        function saveImageDirect() {
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+            const fileName = `slips-collage-${Date.now()}.jpg`;
+
+            // สั่งดาวน์โหลดอัตโนมัติ (ทำงานบน Chrome, Android Browser, PC)
+            const link = document.createElement('a');
+            link.download = fileName;
+            link.href = dataUrl;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            // แจ้งเตือนด้วย SweetAlert2 พร้อมรูปเผื่อกรณีเปิดใน LINE LIFF / iOS ที่บล็อกการดาวน์โหลดอัตโนมัติ
+            Swal.fire({
+                icon: 'success',
+                title: 'บันทึกรูปภาพสำเร็จ!',
+                html: `
+                    <p class="text-xs text-gray-500 mb-3">
+                        ระบบได้ดาวน์โหลดไฟล์ลงเครื่องแล้ว<br>
+                        (หากใช้บน iPhone หรือใน LINE ให้<b>แตะค้างที่รูปด้านล่าง</b> แล้วเลือก <b>"บันทึกรูปภาพ"</b>)
+                    </p>
+                    <img src="${dataUrl}" class="w-48 mx-auto rounded-lg border shadow-sm" alt="สลิปที่รวมแล้ว">
+                `,
+                confirmButtonText: 'ตกลง',
+                confirmButtonColor: '#10b981'
+            });
+        }
+
+        // 2. แชร์รูปภาพไปยัง LINE หรือแอปอื่น
+        function shareImage() {
             const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
 
             canvas.toBlob(async (blob) => {
-                if (!blob) {
-                    showResultModal(dataUrl);
-                    return;
-                }
-
+                if (!blob) return;
                 const file = new File([blob], `slips-${Date.now()}.jpg`, { type: 'image/jpeg' });
 
-                // กรณีมือถือรองรับการแชร์ไฟล์ (กดบันทึกรูปภาพ หรือส่งเข้า LINE ได้เลย)
                 if (navigator.canShare && navigator.canShare({ files: [file] })) {
                     try {
                         await navigator.share({
                             files: [file],
                             title: 'รวมสลิปโอนเงิน'
                         });
-                        return;
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'แชร์รูปภาพสำเร็จ!',
+                            timer: 1500,
+                            showConfirmButton: false
+                        });
                     } catch (err) {
-                        if (err.name === 'AbortError') return;
+                        if (err.name !== 'AbortError') {
+                            Swal.fire('ไม่สามารถแชร์ได้', 'กรุณากดปุ่ม "บันทึกรูปภาพ" แทน', 'info');
+                        }
                     }
+                } else {
+                    Swal.fire({
+                        icon: 'info',
+                        title: 'เบราว์เซอร์นี้ไม่รองรับการแชร์ตรง',
+                        text: 'กรุณากดปุ่ม "บันทึกรูปภาพ" เพื่อเซฟรูปลงเครื่องก่อนส่งครับ',
+                        confirmButtonColor: '#4f46e5'
+                    });
                 }
-
-                // กรณีเปิดใน LINE LIFF หรือเบราว์เซอร์ที่ไม่รองรับ Web Share API
-                showResultModal(dataUrl);
             }, 'image/jpeg', 0.92);
-        }
-
-        function showResultModal(dataUrl) {
-            const oldModal = document.getElementById('resultModal');
-            if (oldModal) oldModal.remove();
-
-            const modal = document.createElement('div');
-            modal.id = 'resultModal';
-            modal.className = 'fixed inset-0 bg-black/80 z-50 flex flex-col items-center justify-center p-4';
-            modal.innerHTML = `
-                <div class="bg-white rounded-2xl p-4 max-w-sm w-full text-center space-y-3 shadow-2xl">
-                    <p class="text-sm font-bold text-indigo-600">👆 แตะค้างที่รูปภาพ แล้วเลือก "บันทึกรูปภาพ"</p>
-                    <img src="${dataUrl}" class="w-full rounded-lg border shadow" alt="สลิปที่รวมแล้ว">
-                    <div class="flex gap-2 pt-2">
-                        <a href="${dataUrl}" download="slips-${Date.now()}.jpg" class="flex-1 bg-green-500 text-white py-2.5 rounded-xl text-sm font-bold">ดาวน์โหลดไฟล์</a>
-                        <button type="button" onclick="document.getElementById('resultModal').remove()" class="flex-1 bg-gray-200 text-gray-700 py-2.5 rounded-xl text-sm font-bold">ปิดหน้าต่าง</button>
-                    </div>
-                </div>
-            `;
-            document.body.appendChild(modal);
         }
     </script>
 </body>
